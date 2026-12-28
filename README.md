@@ -23,11 +23,36 @@
 
 <div align="center">
   <br />
+  <a href="#ui-showcase"><strong>🖼️ Live UI Showcase</strong></a>
+  &nbsp; | &nbsp;
   <a href="#english-version"><strong>🇺🇸 Read Documentation in English</strong></a>
   &nbsp; | &nbsp;
   <a href="#persian-version"><strong>🇮🇷 مطالعه مستندات معماری به زبان فارسی</strong></a>
   <br /><br />
 </div>
+
+<a name="ui-showcase"></a>
+
+## Live Product Showcase (`noor-clinic` Synthetic Demo)
+
+Captured directly from the production Next.js 15 build (`next start` with per-request Nonce CSP) backed by live PostgreSQL 16 `FORCE RLS` and synthetic `seed:demo` fixtures ([capture specification](assets/screenshots/README.md)):
+
+| White-Label Booking Portal — Desktop (`1440×900`) | Mobile RTL Responsive View (`360×800`) |
+| :---: | :---: |
+| ![Public Booking Portal Desktop](assets/screenshots/01-public-booking-portal.png) | ![Public Booking Portal Mobile RTL](assets/screenshots/01b-public-booking-mobile-rtl.png) |
+| **Operational Timeline (`/dashboard/bookings`)** | **Governed AI & Explainable No-Show (`/dashboard/ai`)** |
+| ![Operational Timeline](assets/screenshots/02-operational-timeline.png) | ![Governed AI Copilot](assets/screenshots/03-governed-ai-copilot.png) |
+| **Multi-Currency Reports (`/dashboard/reports`)** | **Encrypted Vault & Enterprise Settings (`/dashboard/settings`)** |
+| ![Financial Reports](assets/screenshots/04-financial-reports.png) | ![Enterprise Settings Vault](assets/screenshots/05-enterprise-settings-vault.png) |
+
+<details>
+<summary><strong>View Isolated SaaS Super-Admin Control Plane (<code>/admin</code>)</strong></summary>
+<br />
+
+![Super-Admin Control Plane](assets/screenshots/06-super-admin-plane.png)
+
+</details>
+
 <a name="english-version"></a>
 
 ---
@@ -204,31 +229,7 @@ meridian-architecture/
 
 ---
 
-## 7. Product UI Showcase (`noor-clinic` Synthetic Demo)
-
-Captured directly from the production Next.js 15 build (`next start` with per-request Nonce CSP) backed by live PostgreSQL 16 `FORCE RLS` and synthetic `seed:demo` fixtures ([capture specification](assets/screenshots/README.md)):
-
-### White-Label Booking Portal (Desktop `1440×900` & Mobile RTL `360×800`)
-
-| Desktop Portal (`1440×900`) | Mobile RTL (`360×800`) |
-| :---: | :---: |
-| ![Public Booking Portal Desktop](assets/screenshots/01-public-booking-portal.png) | ![Public Booking Portal Mobile RTL](assets/screenshots/01b-public-booking-mobile-rtl.png) |
-
-### Operational Workstation, Governed AI, Financial Reports & Security Planes
-
-| Operational Timeline (`/dashboard/bookings`) | Governed AI & Explainable No-Show (`/dashboard/ai`) |
-| :---: | :---: |
-| ![Operational Timeline](assets/screenshots/02-operational-timeline.png) | ![Governed AI Copilot](assets/screenshots/03-governed-ai-copilot.png) |
-| **Multi-Currency Reports (`/dashboard/reports`)** | **Encrypted Vault & Enterprise Settings (`/dashboard/settings`)** |
-| ![Financial Reports](assets/screenshots/04-financial-reports.png) | ![Enterprise Settings Vault](assets/screenshots/05-enterprise-settings-vault.png) |
-
-**Isolated SaaS Super-Admin Control Plane (`/admin`):**
-
-![Super-Admin Control Plane](assets/screenshots/06-super-admin-plane.png)
-
----
-
-## 8. License
+## 7. License
 
 All Rights Reserved — Copyright (c) 2026 Mahdi Mohebi Nia. See [./LICENSE](./LICENSE) for full terms covering this public architecture showcase and documentation.
 
@@ -239,7 +240,7 @@ All Rights Reserved — Copyright (c) 2026 Mahdi Mohebi Nia. See [./LICENSE](./L
 
 ## 🇮🇷 راهنمای فارسی (مستندات معماری مِریدین)
 
-**مِریدین (Meridian)** یک پلتفرم سازمانی چندمستأجری (Multi-Tenant) برای نوبت‌دهی، دفتر کل مالی چندارزی تغییرناپذیر، گیت‌وی پیام‌رسان بدون دیتابیس (Zero-DB) و دستیار هوشمند عملیاتی تحت حاکمیت FinOps است که بر پایه مونو‌ریپوی سخت‌گیرانه TypeScript (`NestJS 11 + Fastify 5`، `Next.js 15 / React 19`، `PostgreSQL 16`، `Redis 7`، `PgBouncer` و `Nginx TLS 1.3`) مهندسی شده است. سورس‌کد تجاری محصول در مخزن خصوصی `meridian-platform` نگهداری می‌شود و این مخزن عمومی صرفاً معماری، تصمیمات معماری پاک‌سازی‌شده (ADR)، معیارهای راستی‌آزمایی‌شده و تصاویر رابط کاربری زنده را ارائه می‌کند.
+**مِریدین (Meridian)** یک پلتفرم سازمانی چندمستأجری (Multi-Tenant) برای نوبت‌دهی، دفتر کل مالی چندارزی تغییرناپذیر، گیت‌وی پیام‌رسان بدون دیتابیس (Zero-DB) و دستیار هوشمند عملیاتی تحت حاکمیت FinOps است که بر پایه مونو‌ریپوی سخت‌گیرانه TypeScript (`NestJS 11 + Fastify 5`، `Next.js 15 / React 19`، `PostgreSQL 16`، `Redis 7`، `PgBouncer` و `Nginx TLS 1.3`) مهندسی شده است. سورس‌کد تجاری محصول در مخزن خصوصی `meridian-platform` نگهداری می‌شود و این مخزن عمومی صرفاً معماری، تصمیمات معماری پاک‌سازی‌شده (ADR)، معیارهای راستی‌آزمایی‌شده و [گالری تصاویر رابط کاربری زنده](#ui-showcase) را ارائه می‌کند.
 
 ---
 
@@ -355,26 +356,8 @@ meridian-architecture/
 
 ---
 
-### ۷. نمایش زنده رابط کاربری (دموی مصنوعی `noor-clinic`)
+### ۷. مجوز و مالکیت معنوی
 
-تمام تصاویر زیر مستقیماً از بیلد Production فریم‌ورک Next.js 15 (`next start` با Nonce CSP) متصل به PostgreSQL 16 (`FORCE RLS`) و داده‌های سنتتیک `seed:demo` ثبت شده‌اند ([مشخصات ثبت تصاویر](assets/screenshots/README.md)):
-
-| نمای دسکتاپ پورتال رزرو (`1440×900`) | نمای موبایل RTL (`360×800`) |
-| :---: | :---: |
-| ![پورتال رزرو عمومی دسکتاپ](assets/screenshots/01-public-booking-portal.png) | ![پورتال رزرو عمومی موبایل](assets/screenshots/01b-public-booking-mobile-rtl.png) |
-| **تایم‌لاین عملیاتی پرسنل (`/dashboard/bookings`)** | **دستیار هوشمند و ریسک No-Show (`/dashboard/ai`)** |
-| ![تایم‌لاین عملیاتی](assets/screenshots/02-operational-timeline.png) | ![دستیار هوشمند و ریسک No-Show](assets/screenshots/03-governed-ai-copilot.png) |
-| **گزارش‌های مالی چندارزی (`/dashboard/reports`)** | **تنظیمات سازمانی و گاوصندوق رمزنگاری‌شده (`/dashboard/settings`)** |
-| ![گزارش‌های مالی](assets/screenshots/04-financial-reports.png) | ![تنظیمات و گاوصندوق](assets/screenshots/05-enterprise-settings-vault.png) |
-
-**کنترل‌پلین ایزوله سوپرادمین SaaS (`/admin`):**
-
-![کنترل‌پلین سوپرادمین](assets/screenshots/06-super-admin-plane.png)
-
----
-
-### ۸. مجوز و مالکیت معنوی
-
-تمامی حقوق محفوظ است (All Rights Reserved — Copyright © 2026 Mahdi Mohebi Nia). برای مشاهده متن کامل شرایط مطالعه و محدودیت‌های استفاده، فایل [./LICENSE](./LICENSE) را بررسی کنید.
+تمامی حقوق محفوظ است (All Rights Reserved — Copyright © 2026 Mahdi Mohebi Nia). برای مشاهده متن کامل شرایط مطالعه و محدودیت‌های استفاده، فایل [./LICENSE](./LICENSE) را بررسی کنید. برای مشاهده مجدد تصاویر محصول، به [گالری بالای صفحه](#ui-showcase) برگردید.
 
 </div>
