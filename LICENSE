@@ -1,0 +1,25 @@
+Proprietary Documentation & Architecture Showcase License
+Copyright (c) 2026 Mahdi Mohebi Nia. All Rights Reserved.
+
+This repository ("Meridian — Public Architecture Showcase") contains original
+system architecture documentation, Architecture Decision Records (ADRs),
+diagrams, verification scorecards, and UI showcase artifacts authored by
+Mahdi Mohebi Nia.
+
+1. Permitted Use:
+   Permission is granted to view, read, and evaluate the materials in this
+   repository solely for technical review, architectural assessment, and
+   portfolio evaluation purposes.
+
+2. Prohibited Use:
+   No license or right is granted to copy, modify, publish, distribute,
+   sublicense, resell, or use any portion of these materials or underlying
+   system designs for commercial or non-commercial production purposes without
+   prior explicit written consent from the copyright holder.
+
+3. Source Code Notice:
+   The proprietary implementation source code of Meridian resides in a separate
+   private repository and is not licensed or distributed under this notice.
+
+THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED.
