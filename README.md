@@ -1,4 +1,3 @@
-<!-- Banner placeholder once hero-banner.png is added -->
 <div align="center">
 
 <h1 align="center">Meridian | Multi-Tenant Enterprise Booking OS & Governed AI Copilot</h1>
@@ -10,16 +9,16 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v3.0.0-0f766e?style=for-the-badge" alt="Release v3.0.0" />
-  <img src="https://img.shields.io/badge/Tests-274%2F274%20Passing-15803d?style=for-the-badge" alt="Tests 274/274 Passing" />
-  <img src="https://img.shields.io/badge/CI-ubuntu--24.04%20Verified-1d4ed8?style=for-the-badge" alt="CI ubuntu-24.04 Verified" />
-  <img src="https://img.shields.io/badge/FORCE%20RLS-45%20Tables-0f172a?style=for-the-badge" alt="FORCE RLS 45 Tables" />
+  <img src="https://img.shields.io/badge/Release-v4.1.0-0f766e?style=for-the-badge" alt="Release v4.1.0" />
+  <img src="https://img.shields.io/badge/Tests-384%2F384%20Passing-15803d?style=for-the-badge" alt="Tests 384/384 Passing" />
+  <img src="https://img.shields.io/badge/CI-ubuntu--24.04%20%2B%20CodeQL%20v4-1d4ed8?style=for-the-badge" alt="CI ubuntu-24.04 + CodeQL v4" />
+  <img src="https://img.shields.io/badge/FORCE%20RLS-55%20Tables-0f172a?style=for-the-badge" alt="FORCE RLS 55 Tables" />
   <img src="https://img.shields.io/badge/Source-Private%20%7C%20Showcase%20Public-475569?style=for-the-badge" alt="Source Private / Showcase Public" />
 </p>
 
 </div>
 
-> **Executive Summary:** **Meridian** is a multi-tenant enterprise scheduling, immutable multi-currency ledger, omnichannel messaging, and FinOps-governed AI operations platform engineered as a strict TypeScript monorepo (`NestJS 11 + Fastify 5`, `Next.js 15 / React 19`, `PostgreSQL 16`, `Redis 7`, `PgBouncer`, `Nginx TLS 1.3`). This public repository publishes the verified system architecture, sanitized Architecture Decision Records (ADRs), security invariants, load SLO profiles, and live synthetic UI captures while keeping proprietary application source code in the private repository (`meridian-platform`).
+> **Executive Summary:** **Meridian** (`v4.1.0`) is a multi-tenant enterprise scheduling, immutable multi-currency ledger, omnichannel messaging, Enterprise OIDC SSO / Partner API, and FinOps-governed AI operations platform engineered as a strict TypeScript monorepo (`NestJS 11.2 + Fastify 5.12`, `Next.js 15.5 / React 19.2`, `PostgreSQL 16.16`, `PgBouncer 1.23.1`, `Redis 7`, `Nginx 1.27 TLS 1.3`). This public repository publishes the verified system architecture, sanitized Architecture Decision Records (ADRs), security invariants, live `k6`/DR/launch-kit verification evidence, and synthetic UI captures while keeping proprietary application source code strictly inside a private commercial repository.
 
 <div align="center">
   <br />
@@ -57,53 +56,63 @@ Captured directly from the production Next.js 15 build (`next start` with per-re
 
 ---
 
-## 1. Verified Engineering Scorecard (`v3.0.0`)
+## 1. Verified Engineering Scorecard (`v4.1.0`)
 
-| Engineering Pillar | Verified Metric | Enforcement Mechanism |
+> **Verified Against Private Baseline `v4.1.0` (`2026-12`)** · Deep-dive evidence: [Section 6B (`v4.0.0`)](#v4-0-0-en) · [Section 6C (`v4.1.0`)](#v4-1-0-en) · [v4.0.0 Production Verification](docs/releases/v4.0.0-production-verification.md) · [v4.1.0 Turnkey Launch Kit](docs/releases/v4.1.0-turnkey-launch-kit.md)
+
+| Engineering Pillar | Verified `v4.1.0` Metric | Enforcement Mechanism & Proof |
 | :--- | :--- | :--- |
-| **Automated Test Coverage** | **`274 / 274` Passing** (`262` Vitest in `90` files + `12` Real Chromium E2E) | Full GitHub Actions CI (`ubuntu-24.04`, `5m 35s`) |
-| **Multi-Tenant DB Isolation** | **`45` `FORCE RLS` Tables** + `6` Control-Plane Tables, `16` Pure-LF Migrations | `app_runtime` (`NOSUPERUSER NOBYPASSRLS`) + 100-tenant 5-socket pool proof |
-| **Financial & Audit Integrity** | **`8` Immutability Triggers** + Multi-Currency `bigint` `MoneyAmount` | `REVOKE UPDATE/DELETE` + `SQLSTATE 55000` triggers + zero float arithmetic |
-| **Zero Double-Booking** | **`0` Overlaps** under `>= 100 RPS` hot-slot contention | PostgreSQL `btree_gist` exclusion constraints (`23P01 -> 409`) |
-| **Contract-First APIs** | **`112` Public Paths (`132` ops)** + **`12` Internal Paths** (`124` total) | OpenAPI `3.1.0` contract validator (`0` broken `$refs`) |
-| **Edge & Frontend Security** | **Per-Request Nonce CSP**, `0` Browser Storage, Dual-Stage SSRF | Playwright E2E (`1440x900` & `360x800` RTL/LTR), `0` console/CSP errors |
-| **Infrastructure & Modularity** | **`291` Infra Checks Green**, `OVER_450 = 0` (`618` files scanned) | `dependency-cruiser` (`0` violations) + live `app_backup` DR restore drill |
+| **Automated Test Coverage** | **`384 / 384` Passing** across **`137` test files** (`357` Vitest in `123` files + `27` Chromium WCAG 2.2 AA E2E in `14` spec files) | GitHub Actions (`ubuntu-24.04`) + `@axe-core/playwright` (`fa / en / ar`, Light/Dark, `360x800` & `1440x900`) |
+| **Multi-Tenant DB Isolation** | **`61` Tables** (**`55` `FORCE RLS`** + `6` Control-Plane), **`23` Pure-LF Migrations** (`0001..0023`) | `app_runtime` (`NOSUPERUSER NOBYPASSRLS`) + live `k6` PgBouncer proof (`cross_tenant_leaks = 0` across `2,900` requests) |
+| **Financial & Audit Integrity** | **`10` Immutability Triggers** + Multi-Currency `bigint` `MoneyAmount` | `REVOKE UPDATE/DELETE` + `SQLSTATE 55000` on 5 append-only tables (`ledger_entries`, `audit_logs`, `platform_audit_logs`, `ai_usage_ledger`, `loyalty_transactions`) |
+| **Zero Double-Booking & Tail SLO** | **`0` Overlaps** · **`reads p95 = 6.89ms`** (`< 200ms` SLO) · **`writes p95 = 24.43ms`** (**`337×`** speedup) | `2` `btree_gist` exclusions + sorted `pg_advisory_xact_lock` eliminating GiST `40P01` deadlocks (`8,230ms -> 24.43ms`, `0.00%` 5xx) |
+| **Contract-First APIs** | **OpenAPI `3.3.0`:** **`157` Paths / `185` Ops** (`145` Public Paths / `173` Ops + `12` Internal Paths / `12` Ops) | Contract validator (`0` broken `$refs`), RFC 9457 `ProblemDetails`, isolated Partner API & OIDC SSO planes |
+| **Security, SAST & Supply Chain** | **`CodeQL@v4` `0` Errors** · **`0` SCA Advisories / `0` Waivers** · **Per-Request Nonce CSP** · `0` Browser Storage | `zod@4.6.7` `pnpm audit --prod --audit-level=high`, Enterprise OIDC SSO (`7/7` L2 Red-Team closed), `0023` `NULL`-ciphertext lookup |
+| **DR Drills & Turnkey Launch Kit** | **`403` Infra Checks Green** · **`OVER_450 = 0`** (`778` code files) · Live `VERIFY_RESTORE=true` & `3-2-1-1-0` S3 | `18/18` row & MD5 parity, `sec_acls = 0\|t\|f\|f`, tampered-dump `EXIT 1`, synthetic `2.587s` RTO (`361.45 KiB` seed); `tmpfs` dual-channel Alertmanager + AEAD `AES-256-GCM` dual-S3 + Ubuntu `24.04 LTS` bootstrap |
+
+### Release Evolution Milestones (`v3.0.0` Historical Baseline -> `v4.1.0`)
+
+| Milestone | Key Verified Scope | Test & Infra Gate Snapshot |
+| :--- | :--- | :--- |
+| **`v3.0.0` (Historical Baseline)** | Core multi-tenant booking OS, immutable multi-currency ledger, Zero-DB channel gateway, SaaS `/admin` plane, Governed AI Copilot (`45` `FORCE RLS`, `16` migrations, `8` triggers, `112` public / `12` internal paths) | `274 / 274` (`262` Vitest in `90` files + `12` Chromium E2E) · `291` infra checks |
+| **`v4.0.0` (Production Go-Live Baseline)** | Partner API Keys, Enterprise OIDC SSO (`7/7` Red-Team closed), 7-flag Admin parity, trilingual `fa / en / ar` RTL UI, live 10-container `k6` SLO + GiST deadlock fix (`5` prod defects fixed), live Linux/Windows `VERIFY_RESTORE=true` DR drill (`3` P0/DR defects fixed, conditional Go-Live sign-off) | `384 / 384` (`357` Vitest + `27` WCAG 2.2 AA E2E across `137` files) · `346` infra checks · `0` SCA waivers |
+| **`v4.1.0` (Current Active Showcase)** | AAA Turnkey Production Launch Kit: `tmpfs` dual-channel Telegram+Email Alertmanager + `Watchdog`, `3-2-1-1-0` streaming `AES-256-GCM` dual-S3 backup pipeline (metadata-only alerts), CSPRNG secret generator, hardened Ubuntu `24.04 LTS` bootstrap (`0` new npm deps) | `384 / 384` + live Alertmanager/Mailpit & dual-S3/GCM Docker proofs · **`403` infra checks** · `0` SCA waivers |
 
 ---
 
-## 2. Technology Stack & Specifications
+## 2. Technology Stack & Specifications (`v4.1.0`)
 
 ### Core Backend & Web
-| Layer | Technologies & Versions | Architectural Responsibility |
+| Layer | Technologies & Versions (`v4.1.0`) | Architectural Responsibility |
 | :--- | :--- | :--- |
-| **Core REST API (`@platform/api`)** | NestJS `11.0.12`, Fastify `5.2.1`, Zod `3.24.2`, Pino `9.6.0` | 23 bounded modules, RBAC, billing orchestrator, immutable ledger, Governed AI Copilot |
-| **Web Portal & Admin (`@platform/web`)** | Next.js `15.5.29` (App Router), React `19.2.9`, Tailwind CSS `3.4`, offline `Vazirmatn` | White-label booking portal, Customer PWA, Staff Workstation, AI Console, isolated `/admin` |
-| **Async Worker (`@platform/worker`)** | Node.js TypeScript runtime, `pg@8.13.3`, `nodemailer` | Outbox dispatch, hold sweeper, FIFO waitlist, GCal two-way sync, webhooks, MV refresh |
-| **Edge Bot Gateway (`@platform/channel-gateway`)** | Fastify `5.2.1`, `undici@7.3.0`, Zod | Stateless **Zero-DB / Zero-Master-Key** Telegram & Bale gateway (4-step Jalali FSM) |
+| **Core REST API (`@platform/api`)** | NestJS `11.2.15`, Fastify `5.12.10`, Zod `4.6.7`, Pino `9.6.0`, `ioredis 6.2.0` | Bounded domain modules, RBAC, Partner API Keys, Enterprise OIDC SSO, real-time SSE timeline, recurring series, loyalty/retention, immutable ledger, Governed AI Copilot |
+| **Web Portal & Admin (`@platform/web`)** | Next.js `15.5.29` (App Router, runtime-JS `next.config.mjs`), React `19.2.9`, Tailwind CSS `3.4.17`, offline `Vazirmatn` | Trilingual `fa / en / ar` RTL/LTR UI (Gregorian Arabic formatting), white-label portal, Customer PWA, Staff Workstation, AI Console, isolated `/admin` (7-flag parity) |
+| **Async Worker (`@platform/worker`)** | Node.js `>= 22` (`node:22-alpine`), `pg@8.13.3`, `nodemailer` | Outbox dispatch, hold sweeper, FIFO waitlist, retention campaigns, owner AI insights, GCal two-way sync, webhooks, MV refresh, internal `/metrics` & OTLP |
+| **Edge Bot Gateway (`@platform/channel-gateway`)** | Fastify `5.12.10`, `undici@7.30.5`, Zod `4.6.7` | Stateless **Zero-DB / Zero-Master-Key** Telegram & Bale gateway (4-step Jalali FSM) + internal `/metrics` & OTLP |
 | **Domain Kernel (`@platform/domain-kernel`)** | Pure TypeScript `5.7.3` (zero runtime dependencies) | Multi-currency `bigint` `MoneyAmount`, `TimeRange`, `PhoneE164`, safe template renderer |
 
 ### Data & Multi-Tenant Isolation
-| Component | Specification | Enforced Invariants |
+| Component | Specification (`v4.1.0`) | Enforced Invariants |
 | :--- | :--- | :--- |
-| **Primary Database** | PostgreSQL `16` (`btree_gist`, `pg_trgm`, `pgcrypto`) + Drizzle ORM `0.39.3` | 45 `FORCE RLS` tables, 6 control-plane tables, 16 Pure-LF migrations, 8 immutability triggers |
-| **Connection Pooling** | PgBouncer (`pool_mode=transaction`) | Transaction-scoped `SET LOCAL app.current_tenant_id` with zero session residue |
-| **Ephemeral Store** | Redis `7` (`maxmemory-policy=noeviction`) | Atomic nonces (`SET NX`), rate limits, MFA step replay defense, distributed locks |
-| **Read Models** | `mv_daily_tenant_metrics` behind `SECURITY DEFINER` function | Direct table reads revoked from `PUBLIC` and `app_runtime`; fail-closed tenant scoping |
+| **Primary Database** | PostgreSQL `16.16` (`btree_gist`, `pg_trgm`, `pgcrypto`) + Drizzle ORM `0.45.4` | `55` `FORCE RLS` + `6` control-plane (`61` tables), `23` Pure-LF migrations, `10` immutability triggers, `2` GiST exclusions + sorted `pg_advisory_xact_lock` |
+| **Connection Pooling** | PgBouncer `1.23.1` (`pool_mode=transaction`) | Transaction-scoped `SET LOCAL app.current_tenant_id`, `tmpfs mode=1777`, `cl_waiting=0` under live `k6` load |
+| **Ephemeral Store** | Redis `7` (`maxmemory-policy=noeviction`) | Atomic nonces (`SET NX`), rate limits, MFA/OIDC state replay defense, SSE Pub/Sub fan-out |
+| **Read Models** | `mv_daily_tenant_metrics` behind `SECURITY DEFINER` function | Direct table reads revoked from `PUBLIC` & `app_runtime`; fail-closed tenant scoping & RLS-safe post-restore refresh |
 
 ### Governed AI & Security
 | Domain | Mechanism | Verification |
 | :--- | :--- | :--- |
-| **Authentication & MFA** | `@node-rs/argon2`, `jose` JWT, `__Host-` `HttpOnly` cookies, Double-Submit CSRF, zero-dep RFC 6238 TOTP | Separate tenant vs. super-admin JWT audiences and cookie planes |
-| **Edge & Browser Defense** | Nginx `1.27` TLS 1.3 (`X-Forwarded-Host` stripping), per-request CSPRNG Nonce CSP (`strict-dynamic`) | `localStorage=0`, `sessionStorage=0`, `0` CSP/hydration errors in Chromium E2E |
-| **Governed AI Copilot** | PG16 `pg_trgm` RLS-isolated RAG, pre-egress PII redactor, explainable No-Show risk, `pg_advisory_xact_lock` budget lock | Red-team PG16 tests: `0` cross-tenant leaks, `2x 200 / 8x 403` cutoff under 10x burst, Stage-1/2 SSRF (`422`) |
-| **Secret Vault & Webhooks** | Write-only `AES-256-GCM` tenant vault, dual-stage SSRF guard + IP-pinned TLS + 10-failure circuit breaker | `redirect: manual`, private/metadata IPv4/IPv6 blocked, `HMAC-SHA256` payload signatures |
+| **Auth, MFA, OIDC SSO & Partner API** | `@node-rs/argon2`, `jose` JWT, `__Host-` `HttpOnly` cookies, Double-Submit CSRF, RFC 6238 TOTP, PKCE `S256` OIDC (`RS256`/`ES256`/`EdDSA` JWKS, Anti-ATO), scoped Partner API Keys | Separate tenant/customer/admin/partner planes, `REVOKE DELETE` on `partner_api_keys`, `0023` `NULL`-ciphertext lookup, `7/7` L2 Red-Team findings closed |
+| **Edge & Browser Defense** | Nginx `1.27` TLS 1.3 (`proxy_hide_header` dedup, `/metrics*` & `/v1/internal/` `404`), per-request CSPRNG Nonce CSP (`strict-dynamic`) | `localStorage=0`, `sessionStorage=0`, `0` WCAG 2.2 AA (`@axe-core/playwright`) & CSP errors across `fa / en / ar` |
+| **Governed AI Copilot** | PG16 `pg_trgm` RLS-isolated RAG, pre-egress PII redactor, explainable No-Show risk, Owner AI Insights, `pg_advisory_xact_lock` budget lock | Red-team PG16 tests + 28-case FA/EN Golden-Set: `0` cross-tenant leaks, `2x 200 / 8x 403` budget cutoff, Stage-1/2 SSRF (`422`) |
+| **Secret Vault & Offsite DR Crypto** | Write-only `AES-256-GCM` tenant vault, dual-stage SSRF guard + IP-pinned TLS + circuit breaker, streaming AEAD `AES-256-GCM` dual-S3 backup | `redirect: manual`, private/metadata IPv4/IPv6 blocked, `HMAC-SHA256` webhooks, GCM 1-byte tamper & wrong-key fail-closed (`EXIT 1`) |
 
-### DevOps & Verification
-| Pillar | Tooling | Gate Result |
+### DevOps, SRE & Verification
+| Pillar | Tooling (`v4.1.0`) | Gate Result |
 | :--- | :--- | :--- |
-| **Monorepo & Contracts** | `pnpm@9.15.4`, `turbo@2.4.4`, OpenAPI `3.1.0`, `dependency-cruiser` | `112` public + `12` internal paths (`0` broken `$refs`), `0` boundary violations, `OVER_450=0` (`618` files) |
-| **CI/CD & DR Drills** | GitHub Actions (`ubuntu-24.04`), live `postgres:16-alpine` + `redis:7-alpine`, `app_backup` DR restore | `5m 35s` full green run: `262` Vitest + `12` Chromium E2E + isolated PG16 restore drill |
-| **Containers & Load SLOs** | Non-root `read_only` Dockerfiles (`cap_drop: ALL`), Single-Node / Split-Edge / High-Scale Compose, `k6` | `291` static infra checks green; `k6` read/contention/mixed SLO profiles |
+| **Monorepo & Contracts** | `pnpm@9.15.4`, `turbo@2.4.4`, `Node.js >= 22` (`node:22-alpine`), OpenAPI `3.3.0`, `dependency-cruiser` | `157` total paths / `185` ops (`0` broken `$refs`), `0` boundary violations, `OVER_450 = 0` (`778` code files) |
+| **CI/CD, SAST & SCA** | GitHub Actions (`ubuntu-24.04`), `CodeQL@v4` (fail-closed SARIF), Dependabot, `pnpm audit --prod --audit-level=high` | `384 / 384` tests (`137` files), `CodeQL@v4` `0` errors, `0` SCA high/critical advisories / `0` waivers |
+| **Live Load, DR & Launch Kit** | Non-root `read_only` containers (`cap_drop: ALL`), `k6`, `VERIFY_RESTORE=true`, `tmpfs` Alertmanager (Telegram+Email), Ubuntu `24.04 LTS` bootstrap | **`403` infra checks green**; `reads p95 = 6.89ms`, `writes p95 = 24.43ms` (`0` deadlocks); `18/18` DR MD5 parity (`2.587s` synthetic RTO) |
 
 ---
 
@@ -219,15 +228,20 @@ meridian-architecture/
 │       ├── 05-enterprise-settings-vault.png               # AES-256-GCM vault, MFA & webhooks
 │       └── 06-super-admin-plane.png                       # Isolated SaaS Super-Admin console
 └── docs/
-    └── adr/
-        ├── 01-multi-tenant-force-rls-gist-pgbouncer.md
-        ├── 02-multi-currency-immutable-ledger.md
-        ├── 03-zero-db-channel-gateway.md
-        ├── 04-saas-control-plane-whitelabel-webhooks.md
-        └── 05-governed-ai-copilot-finops-lock.md
+    ├── adr/
+    │   ├── 01-multi-tenant-force-rls-gist-pgbouncer.md
+    │   ├── 02-multi-currency-immutable-ledger.md
+    │   ├── 03-zero-db-channel-gateway.md
+    │   ├── 04-saas-control-plane-whitelabel-webhooks.md
+    │   └── 05-governed-ai-copilot-finops-lock.md
+    └── releases/
+        ├── v4.0.0-production-verification.md              # v4.0.0 k6 SLO, GiST deadlock fix & live DR dossier
+        └── v4.1.0-turnkey-launch-kit.md                   # v4.1.0 dual-channel Alertmanager, AEAD S3 & Ubuntu 24.04
 ```
 
 ---
+
+<a name="v4-0-0-en"></a>
 
 ## 6B. `v4.0.0` — Enterprise Production Go-Live Baseline (Phases 16B–17C)
 
@@ -246,6 +260,8 @@ Building strictly additively on the `v3.0.0` baseline above (preserving every hi
 - **Go-Live Sign-Off Posture (Honest Scope):** **`GO-LIVE READY (Conditionally Pending Operator Pre-Launch Checklist & CI/CodeQL Green)`** — external live Telegram/Bale/PSP/Email/LLM egress, CA-issued TLS 1.3 certificates & DNS, production KMS keys, off-site encrypted backups/WAL PITR (`RPO <= 5 min`), and Alertmanager notification receivers are explicitly maintained in an unchecked Operator Pre-Launch Checklist for deployment with real production credentials.
 
 ---
+
+<a name="v4-1-0-en"></a>
 
 ## 6C. `v4.1.0` — AAA Turnkey Production Launch Kit (Phase 18)
 
@@ -268,59 +284,69 @@ All Rights Reserved — Copyright (c) 2026 Mahdi Mohebi Nia. See [./LICENSE](./L
 
 <div dir="rtl">
 
-## 🇮🇷 راهنمای فارسی (مستندات معماری مِریدین)
+## 🇮🇷 راهنمای فارسی (مستندات معماری مِریدین — `v4.1.0`)
 
-**مِریدین (Meridian)** یک پلتفرم سازمانی چندمستأجری (Multi-Tenant) برای نوبت‌دهی، دفتر کل مالی چندارزی تغییرناپذیر، گیت‌وی پیام‌رسان بدون دیتابیس (Zero-DB) و دستیار هوشمند عملیاتی تحت حاکمیت FinOps است که بر پایه مونو‌ریپوی سخت‌گیرانه TypeScript (`NestJS 11 + Fastify 5`، `Next.js 15 / React 19`، `PostgreSQL 16`، `Redis 7`، `PgBouncer` و `Nginx TLS 1.3`) مهندسی شده است. سورس‌کد تجاری محصول در مخزن خصوصی `meridian-platform` نگهداری می‌شود و این مخزن عمومی صرفاً معماری، تصمیمات معماری پاک‌سازی‌شده (ADR)، معیارهای راستی‌آزمایی‌شده و [گالری تصاویر رابط کاربری زنده](#ui-showcase) را ارائه می‌کند.
+**مِریدین (Meridian)** در نسخه **`v4.1.0`** یک پلتفرم سازمانی چندمستأجری (Multi-Tenant) برای نوبت‌دهی، دفتر کل مالی چندارزی تغییرناپذیر، گیت‌وی پیام‌رسان بدون دیتابیس (Zero-DB)، احراز هویت Enterprise OIDC SSO و Partner API، و دستیار هوشمند عملیاتی تحت حاکمیت FinOps است که بر پایه مونو‌ریپوی سخت‌گیرانه TypeScript (`NestJS 11.2 + Fastify 5.12`، `Next.js 15.5 / React 19.2`، `PostgreSQL 16.16`، `PgBouncer 1.23.1`، `Redis 7` و `Nginx 1.27 TLS 1.3`) مهندسی شده است. سورس‌کد تجاری محصول در مخزن تجاری خصوصی نگهداری می‌شود و این مخزن عمومی صرفاً معماری، تصمیمات معماری پاک‌سازی‌شده (ADR)، شواهد زنده `k6`/DR/Launch Kit و [گالری تصاویر رابط کاربری زنده](#ui-showcase) را ارائه می‌کند.
 
 ---
 
-### ۱. کارنامه مهندسی راستی‌آزمایی‌شده (`v3.0.0`)
+### ۱. کارنامه مهندسی راستی‌آزمایی‌شده (`v4.1.0`)
 
-| ستون مهندسی | شاخص تاییدشده | سازوکار اجرا و تضمین |
+> **راستی‌آزمایی‌شده در برابر خط مبنای خصوصی `v4.1.0` (`2026-12`)** · جزئیات تکمیلی: [بخش ۶ب (`v4.0.0`)](#v4-0-0-fa) · [بخش ۶پ (`v4.1.0`)](#v4-1-0-fa) · [گزارش اثبات `v4.0.0`](docs/releases/v4.0.0-production-verification.md) · [معماری کیت لانچ `v4.1.0`](docs/releases/v4.1.0-turnkey-launch-kit.md)
+
+| ستون مهندسی | شاخص تأییدشده در `v4.1.0` | سازوکار اجرا و شواهد |
 | :--- | :--- | :--- |
-| **پوشش آزمون خودکار** | **`274 / 274` سبز** (`262` تست Vitest در `90` فایل + `12` تست واقعی Chromium E2E) | پایپ‌لاین کامل GitHub Actions روی `ubuntu-24.04` (`5m 35s`) |
-| **ایزولاسیون چندمستأجری دیتابیس** | **`45` جدول `FORCE RLS`** + `6` جدول کنترل‌پلین، `16` مهاجرت Pure-LF | نقش `app_runtime` (`NOSUPERUSER NOBYPASSRLS`) + اثبات هم‌زمانی ۱۰۰ تنانت روی ۵ سوکت |
-| **یکپارچگی مالی و ممیزی** | **`8` تریگر عدم تغییرپذیری** + `MoneyAmount` چندارزی مبتنی بر `bigint` | `REVOKE UPDATE/DELETE` + تریگر `SQLSTATE 55000` + صفر محاسبه اعشاری |
-| **حذف ریاضی رزرو مضاعف** | **`0` تداخل زمانی** زیر بار رقابت `>= 100 RPS` | قیدهای `btree_gist` در PostgreSQL (`23P01 -> 409`) |
-| **قراردادهای API-First** | **`112` مسیر عمومی (`132` عملیات)** + **`12` مسیر داخلی** (`124` مسیر) | اعتبارسنج OpenAPI `3.1.0` با `0` ارجاع `$ref` شکسته |
-| **امنیت لبه و مرورگر** | **Nonce CSP به‌ازای هر درخواست**، `0` ذخیره مرورگر، SSRF دومرحله‌ای | تست Playwright روی `1440×900` و `360×800` با `0` خطای کنسول و CSP |
-| **زیرساخت و ماژولاریتی** | **`291` چک زیرساخت سبز**، `OVER_450 = 0` در `618` فایل | `dependency-cruiser` (`0` نقض) + تمرین بازیابی ایزوله DR با `app_backup` |
+| **پوشش آزمون خودکار** | **`384 / 384` سبز** در **`137` فایل تست** (`357` تست Vitest در `123` فایل + `27` تست واقعی Chromium WCAG 2.2 AA E2E در `14` فایل) | GitHub Actions روی `ubuntu-24.04` + `@axe-core/playwright` (`fa · en · ar`، روشن/تاریک، `360×800` و `1440×900`) |
+| **ایزولاسیون چندمستأجری دیتابیس** | **`61` جدول** (**`55` جدول `FORCE RLS`** + `6` جدول کنترل‌پلین)، **`23` مهاجرت Pure-LF** (`0001..0023`) | نقش `app_runtime` (`NOSUPERUSER NOBYPASSRLS`) + اثبات زنده `k6` از PgBouncer (`cross_tenant_leaks = 0` در `2,900` درخواست) |
+| **یکپارچگی مالی و ممیزی** | **`10` تریگر تغییرناپذیری** + `MoneyAmount` چندارزی مبتنی بر `bigint` | `REVOKE UPDATE/DELETE` + تریگر `SQLSTATE 55000` روی ۵ جدول append-only (`ledger_entries`، `audit_logs`، `platform_audit_logs`، `ai_usage_ledger`، `loyalty_transactions`) |
+| **حذف رزرو مضاعف و SLO زنده** | **`0` تداخل** · **`reads p95 = 6.89ms`** (`< 200ms`) · **`writes p95 = 24.43ms`** (بهبود **`337×`**) | `2` قید `btree_gist` + قفل مرتب‌شده `pg_advisory_xact_lock` برای حذف بن‌بست `40P01` (`8,230ms` به `24.43ms`، `0.00%` خطای 5xx) |
+| **قراردادهای API-First** | **OpenAPI `3.3.0`:** **`157` مسیر / `185` عملیات** (`145` مسیر عمومی / `173` عملیات + `12` داخلی / `12` عملیات) | اعتبارسنج قرارداد (`0` ارجاع `$ref` شکسته)، خطاهای RFC 9457 و پلین‌های ایزوله Partner API و OIDC SSO |
+| **امنیت، SAST و زنجیره تأمین** | **`CodeQL@v4` با `0` خطا** · **`0` هشدار SCA / `0` waiver** · **Nonce CSP** · `0` ذخیره مرورگر | `zod@4.6.7` در `pnpm audit --prod --audit-level=high`، بستن `7/7` یافته Red-Team OIDC SSO و تابع کم‌افشای `0023` |
+| **تمرین DR و کیت لانچ** | **`403` چک زیرساخت سبز** · **`OVER_450 = 0`** (`778` فایل کد) · `VERIFY_RESTORE=true` زنده و بکاپ `3-2-1-1-0` | برابری `18/18` جدول و MD5، `sec_acls = 0·t·f·f`، رد دامپ دستکاری‌شده (`EXIT 1`)، RTO مصنوعی `2.587s` روی seed `361.45 KiB`؛ Alertmanager دوکاناله `tmpfs` + S3 دوگانه `AES-256-GCM` + سخت‌سازی اوبونتو `24.04 LTS` |
+
+#### جدول تکامل نسخه‌ها (خط مبنای تاریخی `v3.0.0` تا `v4.1.0`)
+
+| نسخه / نقطه عطف | دامنه فنی راستی‌آزمایی‌شده | تصویر وضعیت گیت‌ها |
+| :--- | :--- | :--- |
+| **`v3.0.0` (خط مبنای تاریخی)** | هسته چندمستأجری نوبت‌دهی، دفتر کل چندارزی تغییرناپذیر، گیت‌وی Zero-DB، کنترل‌پلین `/admin` و دستیار AI حاکمیتی (`45` جدول `FORCE RLS`، `16` مهاجرت، `8` تریگر، `112` مسیر عمومی / `12` داخلی) | `274 / 274` (`262` Vitest در `90` فایل + `12` E2E) · `291` چک زیرساخت |
+| **`v4.0.0` (آماده‌سازی پروداکشن)** | Partner API Keys، Enterprise OIDC SSO (`7/7` Red-Team بسته‌شده)، ۷ فلگ ادمین، رابط سه‌زبانه `fa · en · ar` RTL، بوت زنده ۱۰ کانتینر `k6` + رفع بن‌بست GiST (`5` نقص پروداکشن)، تمرین زنده DR لینوکس/ویندوز (`3` نقص P0/DR، امضای مشروط Go-Live) | `384 / 384` (`357` Vitest + `27` WCAG 2.2 AA E2E در `137` فایل) · `346` چک زیرساخت · `0` waiver امنیتی |
+| **`v4.1.0` (نسخه فعال ویترین)** | کیت آماده لانچ AAA: Alertmanager دوکاناله Telegram+Email با `tmpfs` و `Watchdog`، پایپ‌لاین بکاپ `3-2-1-1-0` با `AES-256-GCM` و دو S3 (اعلان صرفاً متادیتا)، مولد اسرار CSPRNG و اسکریپت سخت‌سازی اوبونتو `24.04 LTS` (`0` وابستگی npm جدید) | `384 / 384` + اثبات زنده Alertmanager/Mailpit و S3/GCM در Docker · **`403` چک زیرساخت** · `0` waiver امنیتی |
 
 ---
 
-### ۲. پشته فناوری و مشخصات لایه‌ها
+### ۲. پشته فناوری و مشخصات لایه‌ها (`v4.1.0`)
 
 #### هسته بک‌اند و وب
-| لایه | فناوری‌ها و نسخه‌ها | مسئولیت معماری |
+| لایه | فناوری‌ها و نسخه‌ها (`v4.1.0`) | مسئولیت معماری |
 | :--- | :--- | :--- |
-| **هسته REST API (`@platform/api`)** | NestJS `11.0.12`، Fastify `5.2.1`، Zod `3.24.2`، Pino `9.6.0` | ۲۳ ماژول دامنه‌ای، RBAC، اورکستراتور چنددرگاهی، دفتر کل تغییرناپذیر و AI Copilot |
-| **پورتال وب و ادمین (`@platform/web`)** | Next.js `15.5.29` (App Router)، React `19.2.9`، Tailwind CSS `3.4`، فونت آفلاین `Vazirmatn` | پورتال White-Label، پورتال مراجع PWA، ایستگاه کاری پرسنل، داشبورد AI و پنل ایزوله `/admin` |
-| **پردازشگر ناهمزمان (`@platform/worker`)** | Node.js TypeScript، `pg@8.13.3`، `nodemailer` | دیسپچ Outbox، لغو خودکار Hold، صف انتظار FIFO، همگام‌سازی تقویم گوگل، وب‌هوک و رفرش MV |
-| **گیت‌وی لبه (`@platform/channel-gateway`)** | Fastify `5.2.1`، `undici@7.3.0`، Zod | گیت‌وی کاملاً بدون دیتابیس (**Zero-DB / Zero-Master-Key**) برای تلگرام و بله با FSM جلالی |
+| **هسته REST API (`@platform/api`)** | NestJS `11.2.15`، Fastify `5.12.10`، Zod `4.6.7`، Pino `9.6.0`، `ioredis 6.2.0` | ماژول‌های دامنه‌ای، RBAC، Partner API Keys، Enterprise OIDC SSO، SSE زنده، رزرو تکرارشونده، وفاداری/کمپین، دفتر کل و AI Copilot |
+| **پورتال وب و ادمین (`@platform/web`)** | Next.js `15.5.29` (App Router، `next.config.mjs`)، React `19.2.9`، Tailwind CSS `3.4.17`، فونت آفلاین `Vazirmatn` | رابط سه‌زبانه `fa · en · ar` RTL/LTR (تقویم میلادی عربی)، پورتال White-Label، PWA مراجع، ایستگاه کاری، AI و پنل ایزوله `/admin` |
+| **پردازشگر ناهمزمان (`@platform/worker`)** | Node.js `>= 22` (`node:22-alpine`)، `pg@8.13.3`، `nodemailer` | دیسپچ Outbox، لغو Hold، صف انتظار FIFO، کمپین نگهداری، بینش AI مالک، تقویم گوگل، وب‌هوک، رفرش MV و `/metrics`/OTLP |
+| **گیت‌وی لبه (`@platform/channel-gateway`)** | Fastify `5.12.10`، `undici@7.30.5`، Zod `4.6.7` | گیت‌وی بدون دیتابیس (**Zero-DB / Zero-Master-Key**) برای تلگرام و بله (FSM جلالی) + `/metrics` و OTLP |
 | **هسته دامنه (`@platform/domain-kernel`)** | TypeScript خالص `5.7.3` (صفر وابستگی زمان اجرا) | شئ ارزشی `MoneyAmount` (`bigint`)، `TimeRange`، `PhoneE164` و رندرر امن قالب پیام |
 
 #### داده و ایزولاسیون چندمستأجری
-| جزء | مشخصات فنی | قواعد اجباری |
+| جزء | مشخصات فنی (`v4.1.0`) | قواعد اجباری |
 | :--- | :--- | :--- |
-| **پایگاه‌داده اصلی** | PostgreSQL `16` (`btree_gist`، `pg_trgm`، `pgcrypto`) + Drizzle ORM `0.39.3` | ۴۵ جدول `FORCE RLS`، ۶ جدول کنترل‌پلین، ۱۶ مهاجرت Pure-LF و ۸ تریگر تغییرناپذیری |
-| **استخر اتصال** | PgBouncer (`pool_mode=transaction`) | تنظیم `SET LOCAL app.current_tenant_id` در سطح تراکنش بدون باقیمانده نشست |
-| **ذخیره‌ساز اپمرال** | Redis `7` (`maxmemory-policy=noeviction`) | Nonce یک‌بارمصرف (`SET NX`)، محدودیت نرخ، ضدتکرار MFA و قفل‌های توزیع‌شده |
-| **مدل خواندن تحلیلی** | `mv_daily_tenant_metrics` پشت تابع `SECURITY DEFINER` | مسدودسازی خواندن مستقیم برای `PUBLIC` و `app_runtime`؛ محدودسازی Fail-Closed به تنانت جاری |
+| **پایگاه‌داده اصلی** | PostgreSQL `16.16` (`btree_gist`، `pg_trgm`، `pgcrypto`) + Drizzle ORM `0.45.4` | `55` جدول `FORCE RLS` + `6` جدول کنترل‌پلین (`61` جدول)، `23` مهاجرت Pure-LF، `10` تریگر تغییرناپذیری و `2` قید GiST با `pg_advisory_xact_lock` |
+| **استخر اتصال** | PgBouncer `1.23.1` (`pool_mode=transaction`) | تنظیم `SET LOCAL app.current_tenant_id` در سطح تراکنش، `tmpfs mode=1777` و `cl_waiting=0` زیر بار `k6` |
+| **ذخیره‌ساز اپمرال** | Redis `7` (`maxmemory-policy=noeviction`) | Nonce یک‌بارمصرف (`SET NX`)، محدودیت نرخ، ضدتکرار MFA/OIDC و توزیع رویداد SSE Pub/Sub |
+| **مدل خواندن تحلیلی** | `mv_daily_tenant_metrics` پشت تابع `SECURITY DEFINER` | مسدودسازی خواندن مستقیم برای `PUBLIC` و `app_runtime`؛ محدودسازی Fail-Closed و رفرش امن پس از DR |
 
 #### هوش مصنوعی حاکمیتی و امنیت
 | حوزه | سازوکار فنی | شواهد راستی‌آزمایی |
 | :--- | :--- | :--- |
-| **احراز هویت و MFA** | `@node-rs/argon2`، `jose` JWT، کوکی `__Host-` `HttpOnly`، CSRF دوگانه، TOTP استاندارد RFC 6238 | تفکیک کامل Audience و کوکی‌های تنانت از کنسول Super-Admin |
-| **دفاع لبه و مرورگر** | Nginx `1.27` TLS 1.3 (حذف `X-Forwarded-Host`)، Nonce CSP تصادفی در هر درخواست (`strict-dynamic`) | `localStorage=0`، `sessionStorage=0` و `0` خطای CSP/Hydration در Chromium |
-| **دستیار هوشمند حاکمیتی** | RAG بومی PG16 با `pg_trgm` تحت `FORCE RLS`، سانسور PII، ریسک توضیح‌پذیر No-Show، قفل `pg_advisory_xact_lock` | تست Red-Team: `0` نشت میان‌تنانتی، قطع دقیق بودجه (`2x 200 / 8x 403`) زیر موج ۱۰تایی و مسدودسازی SSRF (`422`) |
-| **گاوصندوق و وب‌هوک‌ها** | گاوصندوق write-only با `AES-256-GCM`، گارد SSRF دومرحله‌ای + TLS پین‌شده به IP + Circuit Breaker | `redirect: manual`، مسدودسازی رنج‌های خصوصی/متادیتا و امضای `HMAC-SHA256` |
+| **احراز هویت، MFA، OIDC SSO و Partner API** | `@node-rs/argon2`، `jose` JWT، کوکی `__Host-` `HttpOnly`، CSRF دوگانه، TOTP RFC 6238، OIDC PKCE `S256` (JWKS نامتقارن، ضد ATO) و Partner API Keys | تفکیک کامل پلین‌ها، `REVOKE DELETE` روی `partner_api_keys`، تابع `0023` بدون افشای ciphertext و بستن `7/7` یافته Red-Team |
+| **دفاع لبه و مرورگر** | Nginx `1.27` TLS 1.3 (یکتاسازی هدرها، قفل `404` روی `/metrics*` و `/v1/internal/`)، Nonce CSP (`strict-dynamic`) | `localStorage=0`، `sessionStorage=0` و `0` خطای WCAG 2.2 AA (`@axe-core/playwright`) و CSP در `fa · en · ar` |
+| **دستیار هوشمند حاکمیتی** | RAG بومی PG16 با `pg_trgm` تحت `FORCE RLS`، سانسور PII، ریسک No-Show، بینش مالک و قفل بودجه `pg_advisory_xact_lock` | تست Red-Team + ۲۸ آزمون Golden-Set فارسی/انگلیسی: `0` نشت، قطع دقیق بودجه (`2x 200 / 8x 403`) و مسدودسازی SSRF (`422`) |
+| **گاوصندوق و رمزنگاری بکاپ خارج از سایت** | گاوصندوق write-only با `AES-256-GCM`، گارد SSRF دومرحله‌ای + TLS پین‌شده به IP + Circuit Breaker، بکاپ جریانی AEAD `AES-256-GCM` روی دو S3 | `redirect: manual`، مسدودسازی رنج‌های خصوصی/متادیتا، وب‌هوک `HMAC-SHA256` و رد fail-closed دستکاری ۱ بایت / کلید اشتباه (`EXIT 1`) |
 
-#### دواپس و راستی‌آزمایی
-| ستون | ابزارها | نتیجه گیت |
+#### دواپس، SRE و راستی‌آزمایی
+| ستون | ابزارها (`v4.1.0`) | نتیجه گیت |
 | :--- | :--- | :--- |
-| **مونو‌ریپو و قراردادها** | `pnpm@9.15.4`، `turbo@2.4.4`، OpenAPI `3.1.0`، `dependency-cruiser` | `112` مسیر عمومی + `12` داخلی (`0` `$ref` شکسته)، `0` نقض مرزی، `OVER_450=0` (`618` فایل) |
-| **CI/CD و تمرین DR** | GitHub Actions (`ubuntu-24.04`)، `postgres:16-alpine` + `redis:7-alpine` زنده، ریستور `app_backup` | اجرای کامل سبز در `5m 35s`: `262` Vitest + `12` Chromium E2E + تمرین بازیابی ایزوله PG16 |
-| **کانتینرها و SLO بار** | کانتینرهای غیرریشه‌ای `read_only` (`cap_drop: ALL`)، توپولوژی‌های Compose و `k6` | `291` چک استاتیک زیرساخت سبز + ۳ سناریوی استرس‌تست `k6` |
+| **مونو‌ریپو و قراردادها** | `pnpm@9.15.4`، `turbo@2.4.4`، `Node.js >= 22` (`node:22-alpine`)، OpenAPI `3.3.0`، `dependency-cruiser` | `157` مسیر / `185` عملیات (`0` `$ref` شکسته)، `0` نقض مرزی و `OVER_450 = 0` در `778` فایل کد |
+| **CI/CD، SAST و SCA** | GitHub Actions (`ubuntu-24.04`)، `CodeQL@v4` (SARIF fail-closed)، Dependabot و `pnpm audit --prod --audit-level=high` | `384 / 384` تست سبز (`137` فایل)، `CodeQL@v4` با `0` خطا و `0` آسیب‌پذیری / `0` waiver |
+| **بار زنده، DR و کیت لانچ** | کانتینرهای غیرریشه‌ای `read_only` (`cap_drop: ALL`)، `k6`، `VERIFY_RESTORE=true`، Alertmanager `tmpfs` (تلگرام+ایمیل) و سخت‌سازی اوبونتو `24.04 LTS` | **`403` چک زیرساخت سبز**؛ `reads p95 = 6.89ms`، `writes p95 = 24.43ms` (`0` بن‌بست)؛ برابری `18/18` جدول DR (`2.587s` RTO مصنوعی) |
 
 ---
 
@@ -374,17 +400,22 @@ meridian-architecture/
 │       ├── 05-enterprise-settings-vault.png               # گاوصندوق AES-256-GCM، MFA و وب‌هوک‌ها
 │       └── 06-super-admin-plane.png                       # کنترل‌پلین ایزوله سوپرادمین SaaS
 └── docs/
-    └── adr/
-        ├── 01-multi-tenant-force-rls-gist-pgbouncer.md    # ADR-01: ایزولاسیون RLS، btree_gist و PgBouncer
-        ├── 02-multi-currency-immutable-ledger.md          # ADR-02: چندارزی بدون توقف و دفتر کل تغییرناپذیر
-        ├── 03-zero-db-channel-gateway.md                  # ADR-03: گیت‌وی پیام‌رسان Zero-DB
-        ├── 04-saas-control-plane-whitelabel-webhooks.md   # ADR-04: کنترل‌پلین SaaS، دامنه‌ها و وب‌هوک SSRF
-        └── 05-governed-ai-copilot-finops-lock.md          # ADR-05: دستیار AI حاکمیتی و قفل بودجه FinOps
+    ├── adr/
+    │   ├── 01-multi-tenant-force-rls-gist-pgbouncer.md    # ADR-01: ایزولاسیون RLS، btree_gist و PgBouncer
+    │   ├── 02-multi-currency-immutable-ledger.md          # ADR-02: چندارزی بدون توقف و دفتر کل تغییرناپذیر
+    │   ├── 03-zero-db-channel-gateway.md                  # ADR-03: گیت‌وی پیام‌رسان Zero-DB
+    │   ├── 04-saas-control-plane-whitelabel-webhooks.md   # ADR-04: کنترل‌پلین SaaS، دامنه‌ها و وب‌هوک SSRF
+    │   └── 05-governed-ai-copilot-finops-lock.md          # ADR-05: دستیار AI حاکمیتی و قفل بودجه FinOps
+    └── releases/
+        ├── v4.0.0-production-verification.md              # گزارش اثبات v4.0.0 (k6 SLO، رفع بن‌بست GiST و DR)
+        └── v4.1.0-turnkey-launch-kit.md                   # معماری کیت لانچ v4.1.0 (Alertmanager، S3 و Ubuntu 24.04)
 ```
 
 <div dir="rtl">
 
 ---
+
+<a name="v4-0-0-fa"></a>
 
 ### ۶ب. نسخه `v4.0.0` — خط مبنای آماده‌سازی پروداکشن سازمانی (فازهای 16B تا 17C)
 
@@ -403,6 +434,8 @@ meridian-architecture/
 - **وضعیت امضای Go-Live (شفاف و مشروط):** **`GO-LIVE READY (مشروط به تکمیل چک‌لیست پیش از لانچ اپراتور و سبز بودن نهایی CI/CodeQL)`** — اتصال‌های زنده بیرونی (تلگرام/بله/درگاه‌های پرداخت/LLM)، گواهی CA TLS 1.3 و DNS، کلیدهای KMS تولید، بکاپ خارج از سایت/WAL PITR و مقصد Alertmanager منحصراً با اعتبارنامه‌های واقعی در محیط استقرار توسط اپراتور انجام می‌شوند.
 
 ---
+
+<a name="v4-1-0-fa"></a>
 
 ### ۶پ. نسخه `v4.1.0` — کیت آماده لانچ پروداکشن AAA (فاز 18)
 
