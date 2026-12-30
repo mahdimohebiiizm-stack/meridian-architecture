@@ -229,6 +229,36 @@ meridian-architecture/
 
 ---
 
+## 6B. `v4.0.0` — Enterprise Production Go-Live Baseline (Phases 16B–17C)
+
+> **Verified Against Private Baseline `v4.0.0` (`2026-12`)** · Full public evidence dossier: [v4.0.0 Production Verification (`k6` SLO, GiST Hardening & Live DR Model)](docs/releases/v4.0.0-production-verification.md)
+
+Building strictly additively on the `v3.0.0` baseline above (preserving every historical invariant), `v4.0.0` expands Meridian to full multi-region enterprise governance, live production-topology load proof, and live disaster-recovery verification:
+
+| Enterprise Dimension | Verified `v4.0.0` Metric | Proof & Hardening Mechanism |
+| :--- | :--- | :--- |
+| **Schema, RLS & Immutability** | **`23` Pure-LF Migrations** (`0001..0023`) · **`55` `FORCE RLS`** + `6` Control-Plane Tables · **`10` Immutability Triggers** · **`2` GiST Exclusions** | Zero superuser SQL · `SQLSTATE 55000` on `ledger_entries`, `audit_logs`, `platform_audit_logs`, `ai_usage_ledger`, `loyalty_transactions` |
+| **OpenAPI & Supply Chain** | **OpenAPI `3.3.0`: `145` Public Paths (`173` ops)** + `12` Internal Ops · **`0` SCA Advisories / `0` Waivers** · **`CodeQL@v4` `0` Errors** | `zod@4.6.7` zero-waiver `pnpm audit --prod --audit-level=high` + fail-closed SARIF gate (`ubuntu-24.04`) |
+| **Enterprise Security & Global UX** | **Partner API Keys & Scopes** · **Enterprise OIDC SSO** (`7/7` L2 Red-Team Closed) · **7-Flag Admin Parity** · **Trilingual `fa / en / ar` RTL UI** | `REVOKE DELETE` on `partner_api_keys` · PKCE `S256`, asymmetric `RS256`/`ES256`/`EdDSA` JWKS, IP/TLS-pinned SSRF guard, Anti-ATO `(tenant_id, provider_id, sub)` linking, `0023` `NULL`-ciphertext lookup · Gregorian Arabic formatting · **`382 / 382`** (`355` Vitest + `27` Chromium WCAG 2.2 AA E2E at `v3.3.0`; **`357` Vitest** post-17A regression tests) |
+| **Live Production Topology & `k6` SLO (Phase 17A)** | **`10/10` Hardened Containers Healthy** · **`19,721 / 19,721` `k6` Checks (`100%`)** · **`reads p95 = 6.89ms`** (`< 200ms` SLO) · **`cross_tenant_leaks = 0`** (`0/2,900`) | Live `Docker + PgBouncer (pool_mode=transaction) + Nginx TLS 1.3` (`8,540` reqs, `0.00%` 5xx) · **5 production defects fixed**, including PG16 GiST `40P01` deadlock eliminated via deterministic sorted `pg_advisory_xact_lock`, cutting contested write `p95` **`337×`** (`8,230ms -> 24.43ms`, `double_booking_count = 0`) |
+| **Live Staging DR Drill (Phase 17B)** | **`VERIFY_RESTORE=true` Linux (`3.239s`) & Windows (`4.349s`)** · **`18/18` Row & MD5 Parity** · **`sec_acls = 0\|t\|f\|f`** · **Tampered Dump `EXIT 1`** | **3 P0/DR defects fixed** (preserved `app_migrator` ownership & ACLs instead of `--no-owner --no-privileges`, `MATERIALIZED VIEW DATA` TOC filter + `refresh_daily_tenant_metrics()`, real on-disk `sha256sum -c`) · Standalone synthetic RTO **`2.587s`** *(measured on a `361.45 KiB` synthetic seed; requires quarterly production-volume re-baseline)* |
+
+- **Go-Live Sign-Off Posture (Honest Scope):** **`GO-LIVE READY (Conditionally Pending Operator Pre-Launch Checklist & CI/CodeQL Green)`** — external live Telegram/Bale/PSP/Email/LLM egress, CA-issued TLS 1.3 certificates & DNS, production KMS keys, off-site encrypted backups/WAL PITR (`RPO <= 5 min`), and Alertmanager notification receivers are explicitly maintained in an unchecked Operator Pre-Launch Checklist for deployment with real production credentials.
+
+---
+
+## 6C. `v4.1.0` — AAA Turnkey Production Launch Kit (Phase 18)
+
+> **Verified Against Private Baseline `v4.1.0` (`2026-12`)** · Full public evidence dossier: [v4.1.0 AAA Turnkey Launch Kit Architecture & Live Docker Verification](docs/releases/v4.1.0-turnkey-launch-kit.md)
+
+`v4.1.0` packages turnkey SRE operations, encrypted offsite disaster recovery, and hardened Ubuntu `24.04 LTS` host automation with **`0` new npm dependencies** (`0` SCA waivers preserved) and **`403` automated static infrastructure validation checks**:
+
+- **Dual-Channel `Alertmanager` (`Telegram` + `Email SMTP`):** Routes `alerts.yml` burn-rate and runtime health rules independently to Primary Telegram (`parse_mode=HTML`, bilingual FA/EN template) and Secondary SMTP TLS Email (`continue: true`), with `inhibit_rules` suppressing warning noise during active critical incidents and an isolated `Watchdog` dead-man's-switch route. Rendered strictly in-memory via RAM `tmpfs` (`/run/alertmanager`, `read_only`, `cap_drop: ALL`, `user: 65534:65534`, zero secrets on disk) and live-verified via `prom/alertmanager:v0.27.0` (`amtool check-config` `SUCCESS`), `axllent/mailpit`, and a local Telegram HTTP sink.
+- **`3-2-1-1-0` Encrypted Dual-Offsite S3 Backup Pipeline:** Streaming native `node:crypto` AEAD **`AES-256-GCM`** (`22B` authenticated AAD header + random `12B` IV + `16B` GCM AuthTag) uploading verified dumps to **Primary S3 (Object Lock / WORM enabled)** and **Secondary independent S3**, with metadata-only status notifications (**zero `.dump` files or secrets ever transmitted via Telegram**). Live-verified against dual S3 buckets: 1-byte ciphertext tamper and wrong-key decryption both fail closed (`EXIT 1`, zero partial plaintext left on disk), while Secondary bucket decrypt achieves bit-for-bit SHA-256 parity.
+- **CSPRNG Production Secret Generator & Hardened Ubuntu `24.04 LTS` Bootstrap:** Zero-dependency CSPRNG generator refusing in-repo writes and blind overwrites (`chmod 0600`, generating 32-byte Base64 envelope & backup master keys plus URL-safe DB/Redis credentials) paired with an idempotent, `--dry-run`-verified Ubuntu `24.04 LTS` hardening script (`UFW` default-deny incoming allowing SSH/`80`/`443` only, `Fail2ban` SSH jail, `unattended-upgrades`, Docker JSON log rotation `50m × 5`, kernel `sysctl` tuning, and Certbot ACME TLS 1.3 Nginx reload hook).
+
+---
+
 ## 7. License
 
 All Rights Reserved — Copyright (c) 2026 Mahdi Mohebi Nia. See [./LICENSE](./LICENSE) for full terms covering this public architecture showcase and documentation.
@@ -353,6 +383,36 @@ meridian-architecture/
 ```
 
 <div dir="rtl">
+
+---
+
+### ۶ب. نسخه `v4.0.0` — خط مبنای آماده‌سازی پروداکشن سازمانی (فازهای 16B تا 17C)
+
+> **راستی‌آزمایی‌شده در برابر خط مبنای خصوصی `v4.0.0` (`2026-12`)** · مستند فنی تکمیلی: [گزارش اثبات پروداکشن `v4.0.0` (بنچمارک `k6`، رفع بن‌بست GiST و مدل زنده DR)](docs/releases/v4.0.0-production-verification.md)
+
+نسخه `v4.0.0` با حفظ کامل اینورینت‌های تاریخی نسخه `v3.0.0`، پلتفرم مِریدین را به استاندارد کامل پروداکشن سازمانی ارتقا داد:
+
+| محور مهندسی | شاخص تأییدشده در `v4.0.0` | شواهد و سازوکار سخت‌سازی |
+| :--- | :--- | :--- |
+| **اسکیما، ایزولاسیون و تغییرناپذیری** | **`23` مهاجرت Pure-LF** (`0001..0023`) · **`55` جدول `FORCE RLS`** + `6` جدول کنترل‌پلین · **`10` تریگر تغییرناپذیری** · **`2` قید GiST** | صفر SQL نیازمند سوپریوزر · اجرای `SQLSTATE 55000` روی ۵ جدول مالی/ممیزی/وفاداری/AI |
+| **قرارداد OpenAPI و زنجیره تأمین** | **OpenAPI `3.3.0`: `145` مسیر عمومی (`173` عملیات)** + `12` مسیر داخلی · **`0` هشدار SCA / `0` waiver** · **`CodeQL@v4` با `0` خطا** | مهاجرت کامل `zod@4.6.7` + گیت fail-closed روی `ubuntu-24.04` |
+| **امنیت سازمانی و تجربه سه‌زبانه** | **Partner API Keys** · **Enterprise OIDC SSO** (`7/7` یافته Red-Team بسته‌شده) · **۷ فلگ ادمین** · **رابط سه‌زبانه `fa · en · ar` RTL** | `REVOKE DELETE` روی `partner_api_keys` · PKCE `S256`، JWKS نامتقارن (`RS256`·`ES256`·`EdDSA`)، پین IP/TLS ضد SSRF، اتصال ضد ATO، تابع کم‌افشای `0023` · تقویم میلادی عربی · **`382 / 382`** آزمون سبز در `v3.3.0` (`355` Vitest + `27` Chromium WCAG 2.2 AA E2E و `357` Vitest پس از تست رگرسیون فاز 17A) |
+| **بوت زنده پروداکشن و بنچمارک `k6` (فاز 17A)** | **`10/10` کانتینر سخت‌سازی‌شده سالم** · **`19,721 / 19,721` چک `k6` (`100%`)** · **`reads p95 = 6.89ms`** · **`cross_tenant_leaks = 0`** (`0/2,900`) | توپولوژی زنده `Docker + PgBouncer (transaction) + Nginx TLS 1.3` (`0.00%` خطای 5xx) · رفع **۵ نقص واقعی پروداکشن** از جمله حذف بن‌بست GiST (`40P01`) با `pg_advisory_xact_lock` مرتب‌شده و بهبود **`337×`** در `p95` نوشتن پرتصادم (`8,230ms` به `24.43ms`) |
+| **تمرین زنده DR در استیجینگ (فاز 17B)** | **اجرای `VERIFY_RESTORE=true` در لینوکس (`3.239s`) و ویندوز (`4.349s`)** · **برابری `18/18` جدول (ردیف + MD5)** · **`sec_acls = 0·t·f·f`** · **رد دامپ دستکاری‌شده (`EXIT 1`)** | رفع **۳ نقص حیاتی P0/DR** (حفظ مالکیت `app_migrator` و ACLها بدون `--no-owner --no-privileges`، فیلتر TOC `MATERIALIZED VIEW DATA` + رفرش MV، و چک واقعی `sha256sum -c`) · RTO اندازه‌گیری‌شده روی داده مصنوعی **`2.587s`** *(مربوط به seed مصنوعی `361.45 KiB`؛ نیازمند بازسنجی فصلی روی حجم داده واقعی پروداکشن)* |
+
+- **وضعیت امضای Go-Live (شفاف و مشروط):** **`GO-LIVE READY (مشروط به تکمیل چک‌لیست پیش از لانچ اپراتور و سبز بودن نهایی CI/CodeQL)`** — اتصال‌های زنده بیرونی (تلگرام/بله/درگاه‌های پرداخت/LLM)، گواهی CA TLS 1.3 و DNS، کلیدهای KMS تولید، بکاپ خارج از سایت/WAL PITR و مقصد Alertmanager منحصراً با اعتبارنامه‌های واقعی در محیط استقرار توسط اپراتور انجام می‌شوند.
+
+---
+
+### ۶پ. نسخه `v4.1.0` — کیت آماده لانچ پروداکشن AAA (فاز 18)
+
+> **راستی‌آزمایی‌شده در برابر خط مبنای خصوصی `v4.1.0` (`2026-12`)** · مستند فنی تکمیلی: [معماری کیت آماده لانچ `v4.1.0` و شواهد زنده Docker](docs/releases/v4.1.0-turnkey-launch-kit.md)
+
+نسخه `v4.1.0` ابزارهای عملیاتی کامل لانچ روی اوبونتو `24.04 LTS` را با **`0` وابستگی npm جدید** (`0` waiver امنیتی) و **`403` چک خودکار اعتبارسنجی زیرساخت** اضافه می‌کند:
+
+- **Alertmanager دوکاناله (`Telegram` + `Email SMTP`):** ارسال مستقل هشدارهای نرخ سوخت بودجه خطا و سلامت سیستم به تلگرام (کانال اصلی با قالب دوزبانه) و ایمیل SMTP TLS (کانال ثانویه) با `inhibit_rules` برای مهار نویز هشدارهای warning در حضور critical و مسیر مستقل `Watchdog`. پیکربندی صرفاً در حافظه رم (`tmpfs /run/alertmanager` با `read_only` و `cap_drop: ALL` و کاربر `65534:65534`) رندر شده و به‌صورت زنده با `prom/alertmanager:v0.27.0`، `axllent/mailpit` و شبیه‌ساز Telegram HTTP اثبات شده است.
+- **پایپ‌لاین بکاپ دوگانه رمزنگاری‌شده `3-2-1-1-0` (AEAD `AES-256-GCM`):** رمزنگاری جریانی با `node:crypto` بومی (هدر AAD ۲۲ بایتی + IV تصادفی ۱۲ بایتی + AuthTag ۱۶ بایتی)، آپلود هم‌زمان به باکت S3 اولیه (دارای Object Lock) و باکت S3 ثانویه مستقل، و ارسال صرفاً متادیتای وضعیت (**هرگز فایل `.dump` یا کلید رمزنگاری به تلگرام ارسال نمی‌شود**). در آزمون زنده S3: دستکاری ۱ بایت و کلید اشتباه هر دو با `EXIT 1` (بدون فایل ناقص) رد شدند و رمزگشایی از باکت ثانویه برابری ۱۰۰٪ SHA-256 را اثبات کرد.
+- **مولد اسرار CSPRNG و اسکریپت سخت‌سازی Ubuntu `24.04 LTS`:** تولیدکننده اسرار بدون وابستگی که از نوشتن داخل ریپو یا بازنویسی کور جلوگیری می‌کند (`chmod 0600`) به‌همراه اسکریپت ایدمپوتنت و `--dry-run`-تاییدشده سخت‌سازی سرور (`UFW` با مسدودسازی پیش‌فرض ورودی جز SSH/`80`/`443`، `Fail2ban`، `unattended-upgrades`، چرخش لاگ داکر `50m × 5`، تنظیمات `sysctl` و هوک تمدید Certbot TLS 1.3).
 
 ---
 
